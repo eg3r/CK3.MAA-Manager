@@ -18,9 +18,9 @@
  MAAM_S_MERGE:0 "Scalanie ostatniego stosu pułku $MAAM_OB_SRC$."
  MAAM_S_SEL:0 "$MAAM_OB_SEL$ #weak · stosy [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMAAChunkCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMaxMAAChunkCount] · [soldiers|E] [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMenAliveCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMaxCount]#!"
  MAAM_S_SEL_TT:0 "Wybrano pułk $MAAM_OB_SEL$, a jego okno jest otwarte po lewej. Działania są poniżej; kliknij kafelek ponownie lub ×, aby odznaczyć."
- MAAM_S_GROW:0 "$MAAM_QM_HEAD$$MAAM_QM_A$: miejsce na jeszcze [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]."
+ MAAM_S_GROW:0 "$MAAM_QM_A$: miejsce na jeszcze [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]."
  MAAM_S_GROW_TT:0 "Pułk $MAAM_QM_A$ ma miejsce na kolejne stosy: [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]. Okno pułku pokaże, czy możesz go teraz powiększyć."
- MAAM_S_COMBINE:0 "$MAAM_QM_HEAD$$MAAM_QM_A$: dwa pułki zmieszczą się w jednym."
+ MAAM_S_COMBINE:0 "$MAAM_QM_A$: dwa pułki zmieszczą się w jednym."
  MAAM_S_COMBINE_TT:0 "Wszystkie miejsca na pułki są zajęte, a dwa pułki takie jak $MAAM_QM_A$ zmieszczą się w jednym. Połączenie zwalnia miejsce; dopóki nie zajmiesz go nowym pułkiem, twoja armia jest mniejsza. Przycisk Pokaż podświetla oba."
  MAAM_S_IDLE:0 "$MAAM_QM_HEAD$#weak Kliknij pionek, aby wziąć stos.#!"
  MAAM_S_IDLE_TT:0 "Kliknij pionek stosu, aby go wziąć, a potem kliknij Umieść na podświetlonym na zielono pułku tego samego typu. Dzięki przyciskowi ze strzałkami na końcu wiersza pułku [soldiers|E] mogą przechodzić między pułkami tego samego typu."
@@ -55,6 +55,13 @@
  MAAM_DESELECT_TT:0 "Odznacz (zamyka okno pułku)"
  MAAM_DISMISS_TT:0 "Zamknij"
  MAAM_RT_CANCEL_TT:0 "Kończy przeszkalanie. Nic nie kupiono ani nie zatrzymano, więc nic nie zostanie wydane."
+
+ # Strip, one line (nothing in progress)
+ MAAM_C_WAR:0 "$MAAM_S_WAR$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RAISED:0 "$MAAM_S_RAISED$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RES_RETRAINED_TT:0 "$MAAM_S_RES_RETRAINED$\n$MAAM_S_RES_DONE_L$"
+ MAAM_C_RES_FAILED_TT:0 "$MAAM_S_RES_FAILED$\n$MAAM_S_RES_FAILED_L$"
+ MAAM_C_ASK_TT:0 "#T $MAAM_QM_ASK$#!\n$MAAM_QM_ASK_TT$"
 
  # Moving soldiers
  MAAM_POUR_TT:0 "#T Przenieś ludzi#!\nŁączy ten pułk w parę z innym tego samego typu. Za każdym kliknięciem [soldiers|E] – najwyżej jeden stos – od razu przechodzą w jedną lub drugą stronę; pierwszy stos zawsze zostaje pełny."
@@ -111,7 +118,6 @@
  MAAM_SEL_LIFT_TT:0 "#T Weź stos#!\nBierze jeden stos; potem kliknij podświetlony na zielono pułk tego samego typu, aby go tam umieścić. Działa od razu."
  MAAM_SEL_LIFT_LONE_TT:0 "#X Został tylko ostatni stos#!\nUżyj Scal ostatni stos, aby scalić go z innym pułkiem tego samego typu."
  MAAM_SEL_BLOCKED_TT:0 "#X Teraz niedostępne dla tego pułku#!"
- MAAM_SEL_NONE_TT:0 "Najpierw wybierz pułk: kliknij jego kafelek."
  MAAM_LOWER_BIG_TT:0 "#X Scal ostatni stos#!\nTylko gdy został jeden stos. Najpierw przenieś pozostałe stosy do pułków tego samego typu."
  MAAM_PAIRED:0 "W parze"
 
@@ -136,7 +142,6 @@
  MAAM_QM_NEXT:0 "Dalej"
  MAAM_QM_ASK:0 "Zapytaj"
  MAAM_QM_ASK_TT:0 "Ponownie przegląda twoje pułki."
- MAAM_CREATE_BLOCKED_TT:0 "#X Nie podczas przeszkalania#!\nPrzeszkalanie zajmuje tymczasowe miejsce na pułk. Najpierw je zakończ lub anuluj."
 
  # Armory (recruitment window in retrain mode)
  MAAM_RT_PICKER_TITLE:0 "Przeszkol zbrojnych"

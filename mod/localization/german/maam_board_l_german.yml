@@ -18,9 +18,9 @@
  MAAM_S_MERGE:0 "Letzter Stapel von $MAAM_OB_SRC$ wird vereint."
  MAAM_S_SEL:0 "$MAAM_OB_SEL$ #weak · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMAAChunkCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMaxMAAChunkCount] Stapel · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMenAliveCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMaxCount] [soldiers|E]#!"
  MAAM_S_SEL_TT:0 "$MAAM_OB_SEL$ ist ausgewählt, sein Regimentsfenster ist links geöffnet. Seine Aktionen stehen unten; klickt erneut auf die Kachel oder auf ×, um die Auswahl aufzuheben."
- MAAM_S_GROW:0 "$MAAM_QM_HEAD$$MAAM_QM_A$ hat Platz für [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] weitere."
+ MAAM_S_GROW:0 "$MAAM_QM_A$ hat Platz für [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] weitere."
  MAAM_S_GROW_TT:0 "$MAAM_QM_A$ kann um [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] Stapel wachsen. Sein Regimentsfenster zeigt, ob Ihr es jetzt vergrößern könnt."
- MAAM_S_COMBINE:0 "$MAAM_QM_HEAD$Zwei $MAAM_QM_A$-Regimenter passen in eines."
+ MAAM_S_COMBINE:0 "Zwei $MAAM_QM_A$-Regimenter passen in eines."
  MAAM_S_COMBINE_TT:0 "Alle Plätze sind belegt, und zwei $MAAM_QM_A$-Regimenter passen in eines. Vereinen macht einen Platz frei; bis Ihr ihn mit einem neuen Regiment füllt, ist Eure Armee kleiner. „Zeigen“ hebt beide hervor."
  MAAM_S_IDLE:0 "$MAAM_QM_HEAD$#weak Klickt auf ein Feld, um einen Stapel zu heben.#!"
  MAAM_S_IDLE_TT:0 "Klickt auf ein Stapelfeld, um den Stapel zu heben, dann bei einem grün leuchtenden Regiment desselben Typs auf „Einfügen“. Die Pfeil-Schaltfläche am Ende einer Regimentszeile verschiebt [soldiers|E] zwischen Regimentern desselben Typs."
@@ -55,6 +55,13 @@
  MAAM_DESELECT_TT:0 "Auswahl aufheben (schließt das Regimentsfenster)"
  MAAM_DISMISS_TT:0 "Ausblenden"
  MAAM_RT_CANCEL_TT:0 "Beendet die Umschulung. Nichts wurde gekauft oder gehalten, also wird nichts ausgegeben."
+
+ # Strip, one line (nothing in progress)
+ MAAM_C_WAR:0 "$MAAM_S_WAR$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RAISED:0 "$MAAM_S_RAISED$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RES_RETRAINED_TT:0 "$MAAM_S_RES_RETRAINED$\n$MAAM_S_RES_DONE_L$"
+ MAAM_C_RES_FAILED_TT:0 "$MAAM_S_RES_FAILED$\n$MAAM_S_RES_FAILED_L$"
+ MAAM_C_ASK_TT:0 "#T $MAAM_QM_ASK$#!\n$MAAM_QM_ASK_TT$"
 
  # Moving soldiers
  MAAM_POUR_TT:0 "#T Truppen umverteilen#!\nKoppelt dieses Regiment mit einem anderen desselben Typs. Jeder Klick verschiebt sofort höchstens einen Stapel [soldiers|E] in die eine oder andere Richtung; der erste Stapel bleibt immer voll."
@@ -111,7 +118,6 @@
  MAAM_SEL_LIFT_TT:0 "#T Stapel heben#!\nHebt einen Stapel; klickt dann auf ein grün leuchtendes Regiment desselben Typs, um ihn dort einzufügen. Geschieht sofort."
  MAAM_SEL_LIFT_LONE_TT:0 "#X Nur der letzte Stapel ist übrig#!\nNutzt „Rest vereinen“, um ihn mit einem anderen Regiment desselben Typs zu vereinen."
  MAAM_SEL_BLOCKED_TT:0 "#X Für dieses Regiment gerade nicht verfügbar#!"
- MAAM_SEL_NONE_TT:0 "Wählt zuerst ein Regiment: Klickt auf seine Kachel."
  MAAM_LOWER_BIG_TT:0 "#X Rest vereinen#!\nNur wenn ein Stapel übrig ist. Verschiebt zuerst seine anderen Stapel in Regimenter desselben Typs."
  MAAM_PAIRED:0 "Partner"
 
@@ -136,7 +142,6 @@
  MAAM_QM_NEXT:0 "Weiter"
  MAAM_QM_ASK:0 "Neu prüfen"
  MAAM_QM_ASK_TT:0 "Prüft Eure Regimenter erneut."
- MAAM_CREATE_BLOCKED_TT:0 "#X Nicht während einer Umschulung#!\nEine Umschulung belegt einen vorübergehenden Regimentsplatz. Schließt sie zuerst ab oder brecht sie ab."
 
  # Armory (recruitment window in retrain mode)
  MAAM_RT_PICKER_TITLE:0 "Kriegsvolk umschulen"

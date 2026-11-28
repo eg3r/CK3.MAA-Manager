@@ -107,42 +107,22 @@ types MAAManagerOrderOfBattle
 	}
 
 	# Men-at-Arms action button (Create, Recruit from Subjects, refill ...): the
-	# native button, sharing one row; the text shrinks to fit and stays clear
-	# of the icon at its left.
+	# native button, at most two in a row; the text shrinks to fit and stays
+	# clear of the icon at its left (block maam_action_btn_margin: two icons).
 	type maam_action_btn = button_standard
 	{
 		buttonText = {
 			text_single = {
 				size = { 100% 100% }
 				autoresize = no
-				margin = { 34 0 }
+				block "maam_action_btn_margin" {
+					margin = { 34 0 }
+				}
 				align = center|nobaseline
 				default_format = "#clickable"
 				fontsize_min = 11
 				alwaystransparent = yes
 			}
-		}
-	}
-
-	# Text link (Next tip, Ask again).
-	type maam_link = widget
-	{
-		size = { 64 24 }
-
-		text_single = {
-			parentanchor = vcenter|left
-			block "maam_link_text" {
-				text = "MAAM_QM_ASK"
-			}
-			default_format = "#clickable"
-			using = Font_Size_Small
-			alwaystransparent = yes
-		}
-
-		button_normal = {
-			size = { 100% 100% }
-			clicksound = "event:/SFX/UI/Generic/sfx_ui_generic_select"
-			block "maam_link_button" {}
 		}
 	}
 
@@ -8191,111 +8171,35 @@ types MAAManagerOrderOfBattle
 	}
 
 	######################################################
-	# Command strip (personal board): two fixed rows.
-	# Row 1 says what is going on; row 2 left holds neutral or arming controls,
-	# row 2 right the exit (for a selected tile: the red Merge last stack).
+	# Men-at-Arms action rows under the lanes (the refill shortcuts; Create or
+	# Upgrade Horde Regiment with Recruit from Subjects). They show while the
+	# strip is one line and hide while it needs two (an order, a selected tile,
+	# a running retrain), so the lanes keep their room. The buttons are added
+	# where the type is used (vbox_your_armies_with_maa_manager).
+	######################################################
+	type maam_ob_action_rows = vbox
+	{
+		visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Or( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), And( Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ), Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ) ) )]"
+		layoutpolicy_horizontal = expanding
+		ignoreinvisible = yes
+		spacing = 4
+	}
+
+	######################################################
+	# Command strip (personal board).
+	# One line while nothing is in progress (a tip, idle, blocked, a retrain
+	# result): the Men-at-Arms action buttons show under the lanes.
+	# Two lines for an order, a selected tile or a running retrain: row 1 says
+	# what is going on; row 2 left holds neutral or arming controls, row 2 right
+	# the exit (for a selected tile: the red Merge last stack). The action
+	# buttons hide for that time (maam_ob_action_rows), so the lanes keep their room.
 	# A red control never takes a harmless one's slot.
 	######################################################
-	type maam_ob_strip_personal = widget
+	type maam_ob_strip_personal = vbox
 	{
 		layoutpolicy_horizontal = expanding
-		size = { 0 66 }
-		maximumsize = { 507 66 }
-
-		background = {
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.13 0.135 0.15 0.95 }
-		}
-		background = {
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.27 0.28 0.30 1 }
-		}
-		background = {
-			visible = "[Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ) ), Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ), And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ) ) )]"
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.16 0.145 0.11 0.95 }
-		}
-		background = {
-			visible = "[Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ) ), Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ), And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ) ) )]"
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.42 0.34 0.20 1 }
-		}
-		background = {
-			visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.13 0.135 0.15 0.95 }
-		}
-		background = {
-			visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.42 0.35 0.22 1 }
-		}
-		background = {
-			visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.22 0.17 0.09 0.95 }
-		}
-		background = {
-			visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.48 0.35 0.16 1 }
-		}
-		background = {
-			visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ) )]"
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.11 0.16 0.12 0.95 }
-		}
-		background = {
-			visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ) )]"
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.30 0.48 0.33 1 }
-		}
-		background = {
-			visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) ) )]"
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.19 0.11 0.10 0.95 }
-		}
-		background = {
-			visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) ) )]"
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.55 0.25 0.20 1 }
-		}
-		background = {
-			visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'retrained' ) ).End ) )]"
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.11 0.17 0.12 0.95 }
-		}
-		background = {
-			visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'retrained' ) ).End ) )]"
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.30 0.50 0.35 1 }
-		}
-		background = {
-			visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'failed' ) ).End ) )]"
-			texture = "gfx/interface/colors/white.dds"
-			tintcolor = { 0.20 0.11 0.09 0.95 }
-		}
-		background = {
-			visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'failed' ) ).End ) )]"
-			texture = "gfx/interface/icons/maam/frame_1px.dds"
-			spriteType = Corneredtiled
-			spriteborder = { 2 2 }
-			tintcolor = { 0.55 0.25 0.20 1 }
-		}
+		maximumsize = { 507 -1 }
+		ignoreinvisible = yes
 
 		widget = {
 			visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
@@ -8319,720 +8223,892 @@ types MAAManagerOrderOfBattle
 			}
 		}
 
-		vbox = {
-			ignoreinvisible = yes
-			size = { 100% 100% }
-			margin = { 10 5 }
-			spacing = 4
+		# Two lines: an order, a selected tile, a running retrain, the settings.
+		widget = {
+			visible = "[Not( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Or( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), And( Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ), Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ) ) ) )]"
+			layoutpolicy_horizontal = expanding
+			size = { 0 66 }
+			maximumsize = { 507 66 }
 
-			widget = {
-				layoutpolicy_horizontal = expanding
-				size = { 0 24 }
+			background = {
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.13 0.135 0.15 0.95 }
+			}
+			background = {
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.27 0.28 0.30 1 }
+			}
+			background = {
+				visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.13 0.135 0.15 0.95 }
+			}
+			background = {
+				visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.42 0.35 0.22 1 }
+			}
+			background = {
+				visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.22 0.17 0.09 0.95 }
+			}
+			background = {
+				visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.48 0.35 0.16 1 }
+			}
+			background = {
+				visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ) )]"
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.11 0.16 0.12 0.95 }
+			}
+			background = {
+				visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ) )]"
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.30 0.48 0.33 1 }
+			}
+			background = {
+				visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) ) )]"
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.19 0.11 0.10 0.95 }
+			}
+			background = {
+				visible = "[Or( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) ) )]"
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.55 0.25 0.20 1 }
+			}
 
-				text_single = {
-					visible = "[GetVariableSystem.Exists( 'maam_ob_settings' )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_SETTINGS"
-					tooltip = "MAAM_S_SETTINGS"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_RT"
-					tooltip = "MAAM_S_RT"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ), GetScriptedGui('maam_ob_at_war').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_WAR"
-					tooltip = "MAAM_S_WAR"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ), Not( GetScriptedGui('maam_ob_at_war').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_RAISED"
-					tooltip = "MAAM_S_RAISED"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_LIFT"
-					tooltip = "MAAM_S_LIFT"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_ENDED"
-					tooltip = "MAAM_S_ENDED_TT"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_MERGE"
-					tooltip = "MAAM_S_MERGE"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), Not( GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_POUR_NONE"
-					tooltip = "MAAM_S_POUR_NONE"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'retrained' ) ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_RES_RETRAINED"
-					tooltip = "MAAM_S_RES_RETRAINED"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'failed' ) ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_RES_FAILED"
-					tooltip = "MAAM_S_RES_FAILED"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_GROW"
-					tooltip = "MAAM_S_GROW_TT"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_COMBINE"
-					tooltip = "MAAM_S_COMBINE_TT"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), Not( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_IDLE"
-					tooltip = "MAAM_S_IDLE_TT"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				text_single = {
-					visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) )]"
-					parentanchor = vcenter|left
-					align = left|nobaseline
-					text = "MAAM_S_IDLE_TILES"
-					tooltip = "MAAM_S_IDLE_TILES_TT"
-					max_width = 470
-					fontsize_min = 14
-					elide = right
-				}
-				hbox = {
-					ignoreinvisible = yes
-					visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
-					size = { 100% 100% }
-					spacing = 4
+			vbox = {
+				ignoreinvisible = yes
+				size = { 100% 100% }
+				margin = { 10 5 }
+				spacing = 4
 
-					button_round = {
-						visible = "[GetScriptedGui('maam_ob_pour_multi_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						size = { 20 20 }
-						tooltip = "MAAM_POUR_PREV_TT"
-						onclick = "[GetScriptedGui('maam_ob_pour_prev').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+				widget = {
+					layoutpolicy_horizontal = expanding
+					size = { 0 24 }
 
-						button_back = {
-							parentanchor = center
-							size = { 14 14 }
-							alwaystransparent = yes
-						}
-					}
 					text_single = {
-						text = "MAAM_POUR_PARTNER"
-						default_format = "#high"
+						visible = "[GetVariableSystem.Exists( 'maam_ob_settings' )]"
+						parentanchor = vcenter|left
 						align = left|nobaseline
-						max_width = 130
-						fontsize_min = 14
-						elide = right
-					}
-					button_round = {
-						visible = "[GetScriptedGui('maam_ob_pour_multi_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						size = { 20 20 }
-						tooltip = "MAAM_POUR_NEXT_TT"
-						onclick = "[GetScriptedGui('maam_ob_pour_next').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-
-						button_forward = {
-							parentanchor = center
-							size = { 14 14 }
-							alwaystransparent = yes
-						}
-					}
-					text_single = {
-						text = "MAAM_POUR_PARTNER_N"
-						default_format = "#weak"
-						using = Font_Size_Small
-						align = left|nobaseline
-						max_width = 70
-						fontsize_min = 13
-						elide = right
-					}
-					expand = {}
-					text_single = {
-						text = "MAAM_POUR_MAIN"
-						default_format = "#high"
-						align = left|nobaseline
-						max_width = 130
+						text = "MAAM_S_SETTINGS"
+						tooltip = "MAAM_S_SETTINGS"
+						max_width = 470
 						fontsize_min = 14
 						elide = right
 					}
 					text_single = {
-						text = "MAAM_POUR_MAIN_N"
-						default_format = "#weak"
-						using = Font_Size_Small
+						visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
+						parentanchor = vcenter|left
 						align = left|nobaseline
-						max_width = 70
-						fontsize_min = 13
+						text = "MAAM_S_RT"
+						tooltip = "MAAM_S_RT"
+						max_width = 470
+						fontsize_min = 14
 						elide = right
 					}
+					text_single = {
+						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_LIFT"
+						tooltip = "MAAM_S_LIFT"
+						max_width = 470
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_ENDED"
+						tooltip = "MAAM_S_ENDED_TT"
+						max_width = 470
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_MERGE"
+						tooltip = "MAAM_S_MERGE"
+						max_width = 470
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), Not( GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_POUR_NONE"
+						tooltip = "MAAM_S_POUR_NONE"
+						max_width = 470
+						fontsize_min = 14
+						elide = right
+					}
+					hbox = {
+						ignoreinvisible = yes
+						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+						size = { 100% 100% }
+						spacing = 4
+
+						button_round = {
+							visible = "[GetScriptedGui('maam_ob_pour_multi_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							size = { 20 20 }
+							tooltip = "MAAM_POUR_PREV_TT"
+							onclick = "[GetScriptedGui('maam_ob_pour_prev').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+							button_back = {
+								parentanchor = center
+								size = { 14 14 }
+								alwaystransparent = yes
+							}
+						}
+						text_single = {
+							text = "MAAM_POUR_PARTNER"
+							default_format = "#high"
+							align = left|nobaseline
+							max_width = 130
+							fontsize_min = 14
+							elide = right
+						}
+						button_round = {
+							visible = "[GetScriptedGui('maam_ob_pour_multi_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							size = { 20 20 }
+							tooltip = "MAAM_POUR_NEXT_TT"
+							onclick = "[GetScriptedGui('maam_ob_pour_next').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+							button_forward = {
+								parentanchor = center
+								size = { 14 14 }
+								alwaystransparent = yes
+							}
+						}
+						text_single = {
+							text = "MAAM_POUR_PARTNER_N"
+							default_format = "#weak"
+							using = Font_Size_Small
+							align = left|nobaseline
+							max_width = 70
+							fontsize_min = 13
+							elide = right
+						}
+						expand = {}
+						text_single = {
+							text = "MAAM_POUR_MAIN"
+							default_format = "#high"
+							align = left|nobaseline
+							max_width = 130
+							fontsize_min = 14
+							elide = right
+						}
+						text_single = {
+							text = "MAAM_POUR_MAIN_N"
+							default_format = "#weak"
+							using = Font_Size_Small
+							align = left|nobaseline
+							max_width = 70
+							fontsize_min = 13
+							elide = right
+						}
+					}
+					hbox = {
+						ignoreinvisible = yes
+						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+						size = { 100% 100% }
+						spacing = 6
+
+						icon = {
+							size = { 20 20 }
+							texture = "[Regiment.GetMAAType.GetIcon]"
+						}
+						text_single = {
+							text = "MAAM_S_SEL"
+							tooltip = "MAAM_S_SEL_TT"
+							align = left|nobaseline
+							max_width = 330
+							fontsize_min = 14
+							elide = right
+						}
+						text_single = {
+							visible = "[And( Not( Regiment.GetOriginProvince.IsValid ), GetPlayer.HasDomainProvincesForMAAOrigin )]"
+							text = "MAA_UNSTATIONED"
+							tooltip = "MAAM_BADGE_UNSTATIONED_TT"
+							default_format = "#X"
+							using = Font_Size_Small
+							align = left|nobaseline
+						}
+						expand = {}
+						button_close = {
+							visible = "[Regiment.IsShownInMaaView]"
+							size = { 22 22 }
+							tooltip = "MAAM_DESELECT_TT"
+							onclick = "[GetScriptedGui('maam_ob_deselect').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							onclick = "[Regiment.ToggleMaaView]"
+						}
+						button_close = {
+							visible = "[Not( Regiment.IsShownInMaaView )]"
+							size = { 22 22 }
+							tooltip = "MAAM_DESELECT_TT"
+							onclick = "[GetScriptedGui('maam_ob_deselect').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						}
+					}
 				}
+
 				hbox = {
 					ignoreinvisible = yes
-					visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-					datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-					size = { 100% 100% }
+					layoutpolicy_horizontal = expanding
+					size = { 0 26 }
 					spacing = 6
 
-					icon = {
-						size = { 20 20 }
-						texture = "[Regiment.GetMAAType.GetIcon]"
+					hbox = {
+						layoutpolicy_horizontal = expanding
+						spacing = 0
+						ignoreinvisible = yes
+
+						hbox = {
+							visible = "[GetVariableSystem.Exists( 'maam_ob_settings' )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						maam_btn = {
+							size = { 68 24 }
+							text = "MAAM_PREF_LIST"
+							down = "[GetScriptedGui('maam_pref_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'list' ) ).End )]"
+							onclick = "[GetScriptedGui('maam_ob_pref').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'list' ) ).End )]"
+							onclick = "[GetVariableSystem.Set( 'maam_board_view', 'list' )]"
+						}
+						maam_btn = {
+							size = { 68 24 }
+							text = "MAAM_PREF_GROUPED"
+							down = "[GetScriptedGui('maam_pref_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grouped' ) ).End )]"
+							onclick = "[GetScriptedGui('maam_ob_pref').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grouped' ) ).End )]"
+							onclick = "[GetVariableSystem.Set( 'maam_board_view', 'grouped' )]"
+						}
+						maam_btn = {
+							size = { 68 24 }
+							text = "MAAM_PREF_TILES"
+							down = "[GetScriptedGui('maam_pref_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'tiles' ) ).End )]"
+							onclick = "[GetScriptedGui('maam_ob_pref').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'tiles' ) ).End )]"
+							onclick = "[GetVariableSystem.Set( 'maam_board_view', 'tiles' )]"
+						}
+						text_single = {
+							text = "MAAM_PREF_SAVED"
+							tooltip = "MAAM_PREF_SAVED"
+							default_format = "#weak"
+							using = Font_Size_Small
+							max_width = 130
+							elide = right
+						}
+						}
+						hbox = {
+							visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						text_single = {
+							text = "MAAM_S_RT_L"
+							tooltip = "MAAM_S_RT_L"
+							default_format = "#weak"
+							using = Font_Size_Small
+							max_width = 380
+							elide = right
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						maam_btn = {
+							size = { 144 24 }
+							text = "MAAM_BACK"
+							enabled = "[GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
+							tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End ), 'MAAM_BACK_TT', 'MAAM_BACK_BLOCKED_TT' )]"
+							onclick = "[GetScriptedGui('maam_ob_back').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
+						}
+						text_single = {
+							text = "MAAM_S_LIFT_L"
+							tooltip = "MAAM_S_LIFT_L"
+							default_format = "#weak"
+							using = Font_Size_Small
+							max_width = 200
+							elide = right
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), Not( GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						text_single = {
+							text = "MAAM_S_LIFT_L"
+							tooltip = "MAAM_S_LIFT_L"
+							default_format = "#weak"
+							using = Font_Size_Small
+							max_width = 200
+							elide = right
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						maam_btn = {
+							size = { 144 24 }
+							text = "MAAM_BACK"
+							enabled = "[GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
+							tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End ), 'MAAM_BACK_TT', 'MAAM_BACK_BLOCKED_TT' )]"
+							onclick = "[GetScriptedGui('maam_ob_back').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), Not( GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						text_single = {
+							text = "MAAM_S_ENDED_L"
+							tooltip = "MAAM_S_ENDED_L"
+							default_format = "#weak"
+							using = Font_Size_Small
+							max_width = 380
+							elide = right
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						text_single = {
+							text = "MAAM_S_MERGE_L"
+							tooltip = "MAAM_S_MERGE_L"
+							default_format = "#weak"
+							using = Font_Size_Small
+							max_width = 380
+							elide = right
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						hbox = {
+							ignoreinvisible = yes
+							minimumsize = { 120 6 }
+							maximumsize = { 120 6 }
+							tooltip = "MAAM_POUR_BAR_TT"
+
+							background = {
+								texture = "gfx/interface/colors/white.dds"
+								tintcolor = { 0.20 0.21 0.23 1 }
+							}
+							widget = {
+								visible = "[GreaterThan_int32( Min_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+								layoutstretchfactor_horizontal = "[Min_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) )]"
+								background = {
+									texture = "gfx/interface/colors/white.dds"
+									tintcolor = { 0.40 0.58 0.80 1 }
+								}
+							}
+							widget = {
+								visible = "[GreaterThan_int32( Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) ), '(int32)0' ), '(int32)0' )]"
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+								layoutstretchfactor_horizontal = "[Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
+								background = {
+									texture = "gfx/interface/colors/white.dds"
+									tintcolor = { 0.79 0.66 0.42 1 }
+								}
+							}
+							widget = {
+								visible = "[GreaterThan_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount ), '(int32)0' )]"
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+								layoutstretchfactor_horizontal = "[Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount )]"
+								background = {
+									texture = "gfx/interface/colors/white.dds"
+									tintcolor = { 0.48 0.19 0.15 1 }
+								}
+							}
+						}
+						maam_btn = {
+							size = { 72 24 }
+							enabled = "[GetScriptedGui('maam_ob_pour_give').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_pour_give').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), 'MAAM_POUR_GIVE_TT', 'MAAM_POUR_NONE_TT' )]"
+							onclick = "[GetScriptedGui('maam_ob_pour_give').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+							hbox = {
+								ignoreinvisible = yes
+								size = { 100% 100% }
+								margin = { 8 0 }
+								spacing = 4
+
+								icon_flat_standard_gold = {
+									size = { 14 14 }
+									texture = "gfx/interface/icons/flat_icons/window_back.dds"
+									alwaystransparent = yes
+								}
+								text_single = {
+									text = "MAAM_POUR_GIVE_N"
+									default_format = "#high"
+									align = center|nobaseline
+									alwaystransparent = yes
+								}
+								expand = {}
+							}
+						}
+						maam_btn = {
+							size = { 72 24 }
+							enabled = "[GetScriptedGui('maam_ob_pour_take').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+							tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_pour_take').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), 'MAAM_POUR_TAKE_TT', 'MAAM_POUR_NONE_TT' )]"
+							onclick = "[GetScriptedGui('maam_ob_pour_take').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+							hbox = {
+								ignoreinvisible = yes
+								size = { 100% 100% }
+								margin = { 8 0 }
+								spacing = 4
+
+								expand = {}
+								text_single = {
+									text = "MAAM_POUR_TAKE_N"
+									default_format = "#high"
+									align = center|nobaseline
+									alwaystransparent = yes
+								}
+								icon_flat_standard_gold = {
+									size = { 14 14 }
+									texture = "gfx/interface/icons/flat_icons/window_back.dds"
+									mirror = horizontal
+									alwaystransparent = yes
+								}
+							}
+						}
+						hbox = {
+							ignoreinvisible = yes
+							minimumsize = { 120 6 }
+							maximumsize = { 120 6 }
+							tooltip = "MAAM_POUR_BAR_TT"
+
+							background = {
+								texture = "gfx/interface/colors/white.dds"
+								tintcolor = { 0.20 0.21 0.23 1 }
+							}
+							widget = {
+								visible = "[GreaterThan_int32( Min_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+								layoutstretchfactor_horizontal = "[Min_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) )]"
+								background = {
+									texture = "gfx/interface/colors/white.dds"
+									tintcolor = { 0.40 0.58 0.80 1 }
+								}
+							}
+							widget = {
+								visible = "[GreaterThan_int32( Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) ), '(int32)0' ), '(int32)0' )]"
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+								layoutstretchfactor_horizontal = "[Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
+								background = {
+									texture = "gfx/interface/colors/white.dds"
+									tintcolor = { 0.79 0.66 0.42 1 }
+								}
+							}
+							widget = {
+								visible = "[GreaterThan_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount ), '(int32)0' )]"
+								layoutpolicy_horizontal = expanding
+								layoutpolicy_vertical = expanding
+								layoutstretchfactor_horizontal = "[Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount )]"
+								background = {
+									texture = "gfx/interface/colors/white.dds"
+									tintcolor = { 0.48 0.19 0.15 1 }
+								}
+							}
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), Not( GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						text_single = {
+							text = "MAAM_S_POUR_NONE_L"
+							tooltip = "MAAM_S_POUR_NONE_L"
+							default_format = "#weak"
+							using = Font_Size_Small
+							max_width = 380
+							elide = right
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.IsPersonal, GetScriptedGui('maam_rt_ruler_supported').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						maam_btn_icon = {
+							size = { 104 24 }
+							text = "MAAM_SEL_LIFT"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							blockoverride "maam_btn_icon" {
+								texture = "gfx/interface/icons/flat_icons/army_split.dds"
+							}
+							enabled = "[GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+							tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), 'MAAM_SEL_LIFT_TT', SelectLocalization( EqualTo_int32( Regiment.GetMAAChunkCount, '(int32)1' ), 'MAAM_SEL_LIFT_LONE_TT', 'MAAM_SEL_BLOCKED_TT' ) )]"
+							onclick = "[GetScriptedGui('maam_ob_lift').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+						}
+						maam_btn_icon = {
+							size = { 116 24 }
+							text = "MAAM_SEL_POUR"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							blockoverride "maam_btn_icon" {
+								texture = "gfx/interface/icons/flat_icons/army_reorganize.dds"
+							}
+							enabled = "[GetScriptedGui('maam_ob_pour_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+							tooltip = "MAAM_POUR_TT"
+							onclick = "[GetScriptedGui('maam_ob_pour_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+						}
+						maam_btn_icon = {
+							visible = "[Not( IsNomad( GetPlayer ) )]"
+							size = { 84 24 }
+							text = "MAAM_SEL_RETRAIN"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							blockoverride "maam_btn_icon" {
+								texture = "gfx/interface/icons/flat_icons/replace.dds"
+							}
+							enabled = "[And( And( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), Not( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ) ) ), Not( GetVariableSystem.Exists( 'maam_rt_busy' ) ) )]"
+							tooltip = "[SelectLocalization( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), 'MAAM_RETRAIN_PICKER_OPEN_TT', SelectLocalization( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), 'MAAM_RETRAIN_TT', 'MAAM_RETRAIN_BLOCKED_TT' ) )]"
+							onclick = "[GetVariableSystem.Set( 'maam_rt_busy', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'maam_rt_reopen_gui', 'yes' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_role' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_name' )]"
+							onclick = "[GetVariableSystem.Set( 'maam_rt_old_name', Regiment.GetNameNoTooltip )]"
+							onclick = "[GetScriptedGui('maam_rt_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End )]"
+							onclick = "[MilitaryItem.OnClick]"
+						}
+						maam_btn_icon = {
+							visible = "[IsNomad( GetPlayer )]"
+							size = { 84 24 }
+							text = "MAAM_SEL_RETRAIN"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							blockoverride "maam_btn_icon" {
+								texture = "gfx/interface/icons/flat_icons/replace.dds"
+							}
+							enabled = "[And( And( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), Not( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ) ) ), Not( GetVariableSystem.Exists( 'maam_rt_busy' ) ) )]"
+							tooltip = "[SelectLocalization( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), 'MAAM_RETRAIN_PICKER_OPEN_TT', SelectLocalization( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), 'MAAM_RETRAIN_TT', 'MAAM_RETRAIN_BLOCKED_TT' ) )]"
+							onclick = "[GetVariableSystem.Set( 'maam_rt_busy', 'yes' )]"
+							onclick = "[GetVariableSystem.Set( 'maam_rt_reopen_gui', 'yes' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_role' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_name' )]"
+							onclick = "[GetVariableSystem.Set( 'maam_rt_old_name', Regiment.GetNameNoTooltip )]"
+							onclick = "[GetScriptedGui('maam_rt_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End )]"
+							onclick = "[MilitaryItem.OnClickNomad]"
+						}
+						}
+						hbox = {
+							visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( And( GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.IsPersonal, GetScriptedGui('maam_rt_ruler_supported').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) )]"
+							spacing = 6
+							ignoreinvisible = yes
+
+						maam_btn_icon = {
+							size = { 104 24 }
+							text = "MAAM_SEL_LIFT"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							blockoverride "maam_btn_icon" {
+								texture = "gfx/interface/icons/flat_icons/army_split.dds"
+							}
+							enabled = "[GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+							tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), 'MAAM_SEL_LIFT_TT', SelectLocalization( EqualTo_int32( Regiment.GetMAAChunkCount, '(int32)1' ), 'MAAM_SEL_LIFT_LONE_TT', 'MAAM_SEL_BLOCKED_TT' ) )]"
+							onclick = "[GetScriptedGui('maam_ob_lift').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+						}
+						maam_btn_icon = {
+							size = { 116 24 }
+							text = "MAAM_SEL_POUR"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							blockoverride "maam_btn_icon" {
+								texture = "gfx/interface/icons/flat_icons/army_reorganize.dds"
+							}
+							enabled = "[GetScriptedGui('maam_ob_pour_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+							tooltip = "MAAM_POUR_TT"
+							onclick = "[GetScriptedGui('maam_ob_pour_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+						}
+						maam_btn_icon = {
+							size = { 84 24 }
+							text = "MAAM_SEL_RETRAIN"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							blockoverride "maam_btn_icon" {
+								texture = "gfx/interface/icons/flat_icons/replace.dds"
+							}
+							enabled = no
+							tooltip = "[SelectLocalization( GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.IsPersonal, 'MAAM_RETRAIN_UNSUPPORTED_TT', 'MAAM_RETRAIN_TITLE_TT' )]"
+						}
+						}
+						expand = {}
 					}
-					text_single = {
-						text = "MAAM_S_SEL"
-						tooltip = "MAAM_S_SEL_TT"
-						align = left|nobaseline
-						max_width = 330
-						fontsize_min = 14
-						elide = right
-					}
-					text_single = {
-						visible = "[And( Not( Regiment.GetOriginProvince.IsValid ), GetPlayer.HasDomainProvincesForMAAOrigin )]"
-						text = "MAA_UNSTATIONED"
-						tooltip = "MAAM_BADGE_UNSTATIONED_TT"
-						default_format = "#X"
-						using = Font_Size_Small
-						align = left|nobaseline
-					}
-					expand = {}
-					button_close = {
-						visible = "[Regiment.IsShownInMaaView]"
-						size = { 22 22 }
-						tooltip = "MAAM_DESELECT_TT"
-						onclick = "[GetScriptedGui('maam_ob_deselect').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						onclick = "[Regiment.ToggleMaaView]"
-					}
-					button_close = {
-						visible = "[Not( Regiment.IsShownInMaaView )]"
-						size = { 22 22 }
-						tooltip = "MAAM_DESELECT_TT"
-						onclick = "[GetScriptedGui('maam_ob_deselect').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+					hbox = {
+						spacing = 0
+						ignoreinvisible = yes
+
+						maam_btn = {
+							visible = "[GetVariableSystem.Exists( 'maam_ob_settings' )]"
+							size = { 60 24 }
+							text = "MAAM_DONE"
+							onclick = "[GetVariableSystem.Clear( 'maam_ob_settings' )]"
+						}
+						maam_btn = {
+							visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet ), And( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), Not( IsNomad( GetPlayer ) ) ) )]"
+							size = { 64 24 }
+							text = "MAAM_CANCEL"
+							tooltip = "MAAM_RT_CANCEL_TT"
+							onclick = "[GetScriptedGui('maam_rt_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'why', MakeScopeFlag( 'cancelled' ) ).End )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_busy' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_reopen_gui' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
+							onclick = "[MilitaryItem.OnClick]"
+						}
+						maam_btn = {
+							visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet ), And( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), IsNomad( GetPlayer ) ) )]"
+							size = { 64 24 }
+							text = "MAAM_CANCEL"
+							tooltip = "MAAM_RT_CANCEL_TT"
+							onclick = "[GetScriptedGui('maam_rt_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'why', MakeScopeFlag( 'cancelled' ) ).End )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_busy' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_reopen_gui' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
+							onclick = "[MilitaryItem.OnClickNomad]"
+						}
+						maam_btn = {
+							visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet ), Not( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ) ) )]"
+							size = { 64 24 }
+							text = "MAAM_CANCEL"
+							tooltip = "MAAM_RT_CANCEL_TT"
+							onclick = "[GetScriptedGui('maam_rt_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'why', MakeScopeFlag( 'cancelled' ) ).End )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_busy' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_reopen_gui' )]"
+							onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
+						}
+						maam_btn = {
+							visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) )]"
+							size = { 72 24 }
+							text = "MAAM_PUT_DOWN"
+							tooltip = "MAAM_PUT_DOWN_TT"
+							onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						}
+						maam_btn = {
+							visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) )]"
+							size = { 60 24 }
+							text = "MAAM_DONE"
+							tooltip = "MAAM_ENDED_DONE_TT"
+							onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						}
+						maam_btn = {
+							visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) )]"
+							size = { 64 24 }
+							text = "MAAM_KEEP_IT"
+							tooltip = "MAAM_KEEP_IT_TT"
+							onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						}
+						maam_btn = {
+							visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) )]"
+							size = { 60 24 }
+							text = "MAAM_DONE"
+							tooltip = "MAAM_POUR_DONE_TT"
+							onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+						}
+						maam_red_chip = {
+							visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+							datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
+							size = { 148 24 }
+							alpha = "[Select_float( GetScriptedGui('maam_ob_merge_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), '(float)1.0', '(float)0.45' )]"
+							blockoverride "maam_chip_text" {
+								text = "MAAM_SEL_LOWER"
+							}
+							blockoverride "maam_chip_text_width" {
+								max_width = 120
+							}
+							blockoverride "maam_chip_button" {
+								tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_merge_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), 'MAAM_LOWER_TT', SelectLocalization( GreaterThan_int32( Regiment.GetMAAChunkCount, '(int32)1' ), 'MAAM_LOWER_BIG_TT', 'MAAM_SEL_BLOCKED_TT' ) )]"
+								enabled = "[GetScriptedGui('maam_ob_merge_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+								onclick = "[GetScriptedGui('maam_ob_merge_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+							}
+						}
 					}
 				}
-				maam_link = {
-					visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) )]"
-					parentanchor = vcenter|right
-					size = { 68 24 }
-					blockoverride "maam_link_text" {
-						text = "MAAM_QM_ASK"
-					}
-					blockoverride "maam_link_button" {
-						tooltip = "MAAM_QM_ASK_TT"
-						onclick = "[GetScriptedGui('maam_qm_ask').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					}
-				}
+			}
+		}
+
+		# One line: nothing is in progress.
+		widget = {
+			visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Or( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), And( Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ), Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ) ) )]"
+			layoutpolicy_horizontal = expanding
+			size = { 0 34 }
+			maximumsize = { 507 34 }
+
+			background = {
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.13 0.135 0.15 0.95 }
+			}
+			background = {
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.27 0.28 0.30 1 }
+			}
+			background = {
+				visible = "[Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ) ), Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ), And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ) ) )]"
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.16 0.145 0.11 0.95 }
+			}
+			background = {
+				visible = "[Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ) ), Or( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ), And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ) ) )]"
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.42 0.34 0.20 1 }
+			}
+			background = {
+				visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'retrained' ) ).End ) )]"
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.11 0.17 0.12 0.95 }
+			}
+			background = {
+				visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'retrained' ) ).End ) )]"
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.30 0.50 0.35 1 }
+			}
+			background = {
+				visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'failed' ) ).End ) )]"
+				texture = "gfx/interface/colors/white.dds"
+				tintcolor = { 0.20 0.11 0.09 0.95 }
+			}
+			background = {
+				visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'failed' ) ).End ) )]"
+				texture = "gfx/interface/icons/maam/frame_1px.dds"
+				spriteType = Corneredtiled
+				spriteborder = { 2 2 }
+				tintcolor = { 0.55 0.25 0.20 1 }
 			}
 
 			hbox = {
 				ignoreinvisible = yes
-				layoutpolicy_horizontal = expanding
-				size = { 0 26 }
+				size = { 100% 100% }
+				margin = { 10 5 }
 				spacing = 6
 
-				hbox = {
+				widget = {
 					layoutpolicy_horizontal = expanding
+					size = { 0 24 }
+
+					text_single = {
+						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ), GetScriptedGui('maam_ob_at_war').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_C_WAR"
+						tooltip = "MAAM_BLOCKED_TT"
+						max_width = 465
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ), Not( GetScriptedGui('maam_ob_at_war').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_C_RAISED"
+						tooltip = "MAAM_BLOCKED_TT"
+						max_width = 465
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'retrained' ) ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_RES_RETRAINED"
+						tooltip = "MAAM_C_RES_RETRAINED_TT"
+						max_width = 445
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'failed' ) ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_RES_FAILED"
+						tooltip = "MAAM_C_RES_FAILED_TT"
+						max_width = 445
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_GROW"
+						tooltip = "MAAM_S_GROW_TT"
+						max_width = 315
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_COMBINE"
+						tooltip = "MAAM_S_COMBINE_TT"
+						max_width = 340
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), Not( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_IDLE"
+						tooltip = "MAAM_S_IDLE_TT"
+						max_width = 445
+						fontsize_min = 14
+						elide = right
+					}
+					text_single = {
+						visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) )]"
+						parentanchor = vcenter|left
+						align = left|nobaseline
+						text = "MAAM_S_IDLE_TILES"
+						tooltip = "MAAM_S_IDLE_TILES_TT"
+						max_width = 445
+						fontsize_min = 14
+						elide = right
+					}
+				}
+
+				hbox = {
 					spacing = 0
 					ignoreinvisible = yes
 
-					hbox = {
-						visible = "[GetVariableSystem.Exists( 'maam_ob_settings' )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					maam_btn = {
-						size = { 68 24 }
-						text = "MAAM_PREF_LIST"
-						down = "[GetScriptedGui('maam_pref_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'list' ) ).End )]"
-						onclick = "[GetScriptedGui('maam_ob_pref').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'list' ) ).End )]"
-						onclick = "[GetVariableSystem.Set( 'maam_board_view', 'list' )]"
-					}
-					maam_btn = {
-						size = { 68 24 }
-						text = "MAAM_PREF_GROUPED"
-						down = "[GetScriptedGui('maam_pref_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grouped' ) ).End )]"
-						onclick = "[GetScriptedGui('maam_ob_pref').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grouped' ) ).End )]"
-						onclick = "[GetVariableSystem.Set( 'maam_board_view', 'grouped' )]"
-					}
-					maam_btn = {
-						size = { 68 24 }
-						text = "MAAM_PREF_TILES"
-						down = "[GetScriptedGui('maam_pref_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'tiles' ) ).End )]"
-						onclick = "[GetScriptedGui('maam_ob_pref').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'tiles' ) ).End )]"
-						onclick = "[GetVariableSystem.Set( 'maam_board_view', 'tiles' )]"
-					}
-					text_single = {
-						text = "MAAM_PREF_SAVED"
-						tooltip = "MAAM_PREF_SAVED"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 130
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					text_single = {
-						text = "MAAM_S_RT_L"
-						tooltip = "MAAM_S_RT_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 380
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					text_single = {
-						text = "MAAM_S_BLK_L"
-						tooltip = "MAAM_S_BLK_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 460
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					maam_btn = {
-						size = { 144 24 }
-						text = "MAAM_BACK"
-						enabled = "[GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
-						tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End ), 'MAAM_BACK_TT', 'MAAM_BACK_BLOCKED_TT' )]"
-						onclick = "[GetScriptedGui('maam_ob_back').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
-					}
-					text_single = {
-						text = "MAAM_S_LIFT_L"
-						tooltip = "MAAM_S_LIFT_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 200
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) ), Not( GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					text_single = {
-						text = "MAAM_S_LIFT_L"
-						tooltip = "MAAM_S_LIFT_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 200
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					maam_btn = {
-						size = { 144 24 }
-						text = "MAAM_BACK"
-						enabled = "[GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
-						tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_back').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End ), 'MAAM_BACK_TT', 'MAAM_BACK_BLOCKED_TT' )]"
-						onclick = "[GetScriptedGui('maam_ob_back').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'gui_room', MakeScopeFlag( Select_CString( LessThan_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMaxMAAChunkCount ), 'yes', 'no' ) ) ).AddScope( 'type_relation', MakeScopeFlag( Select_CString( ObjectsEqual( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAType, GetPlayer.MakeScope.Var('maam_hist_1').Regiment.GetMAAType ), 'same', 'different' ) ) ).End )]"
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) ), Not( GetScriptedGui('maam_ob_has_back').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					text_single = {
-						text = "MAAM_S_ENDED_L"
-						tooltip = "MAAM_S_ENDED_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 380
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					text_single = {
-						text = "MAAM_S_MERGE_L"
-						tooltip = "MAAM_S_MERGE_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 380
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					hbox = {
-						ignoreinvisible = yes
-						minimumsize = { 120 6 }
-						maximumsize = { 120 6 }
-						tooltip = "MAAM_POUR_BAR_TT"
-
-						background = {
-							texture = "gfx/interface/colors/white.dds"
-							tintcolor = { 0.20 0.21 0.23 1 }
-						}
-						widget = {
-							visible = "[GreaterThan_int32( Min_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
-							layoutpolicy_horizontal = expanding
-							layoutpolicy_vertical = expanding
-							layoutstretchfactor_horizontal = "[Min_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) )]"
-							background = {
-								texture = "gfx/interface/colors/white.dds"
-								tintcolor = { 0.40 0.58 0.80 1 }
-							}
-						}
-						widget = {
-							visible = "[GreaterThan_int32( Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) ), '(int32)0' ), '(int32)0' )]"
-							layoutpolicy_horizontal = expanding
-							layoutpolicy_vertical = expanding
-							layoutstretchfactor_horizontal = "[Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
-							background = {
-								texture = "gfx/interface/colors/white.dds"
-								tintcolor = { 0.79 0.66 0.42 1 }
-							}
-						}
-						widget = {
-							visible = "[GreaterThan_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount ), '(int32)0' )]"
-							layoutpolicy_horizontal = expanding
-							layoutpolicy_vertical = expanding
-							layoutstretchfactor_horizontal = "[Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_tgt').Regiment.CalcMenAliveCount )]"
-							background = {
-								texture = "gfx/interface/colors/white.dds"
-								tintcolor = { 0.48 0.19 0.15 1 }
-							}
-						}
-					}
-					maam_btn = {
-						size = { 72 24 }
-						enabled = "[GetScriptedGui('maam_ob_pour_give').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_pour_give').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), 'MAAM_POUR_GIVE_TT', 'MAAM_POUR_NONE_TT' )]"
-						onclick = "[GetScriptedGui('maam_ob_pour_give').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-
-						hbox = {
-							ignoreinvisible = yes
-							size = { 100% 100% }
-							margin = { 8 0 }
-							spacing = 4
-
-							icon_flat_standard_gold = {
-								size = { 14 14 }
-								texture = "gfx/interface/icons/flat_icons/window_back.dds"
-								alwaystransparent = yes
-							}
-							text_single = {
-								text = "MAAM_POUR_GIVE_N"
-								default_format = "#high"
-								align = center|nobaseline
-								alwaystransparent = yes
-							}
-							expand = {}
-						}
-					}
-					maam_btn = {
-						size = { 72 24 }
-						enabled = "[GetScriptedGui('maam_ob_pour_take').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_pour_take').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).End ), 'MAAM_POUR_TAKE_TT', 'MAAM_POUR_NONE_TT' )]"
-						onclick = "[GetScriptedGui('maam_ob_pour_take').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-
-						hbox = {
-							ignoreinvisible = yes
-							size = { 100% 100% }
-							margin = { 8 0 }
-							spacing = 4
-
-							expand = {}
-							text_single = {
-								text = "MAAM_POUR_TAKE_N"
-								default_format = "#high"
-								align = center|nobaseline
-								alwaystransparent = yes
-							}
-							icon_flat_standard_gold = {
-								size = { 14 14 }
-								texture = "gfx/interface/icons/flat_icons/window_back.dds"
-								mirror = horizontal
-								alwaystransparent = yes
-							}
-						}
-					}
-					hbox = {
-						ignoreinvisible = yes
-						minimumsize = { 120 6 }
-						maximumsize = { 120 6 }
-						tooltip = "MAAM_POUR_BAR_TT"
-
-						background = {
-							texture = "gfx/interface/colors/white.dds"
-							tintcolor = { 0.20 0.21 0.23 1 }
-						}
-						widget = {
-							visible = "[GreaterThan_int32( Min_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
-							layoutpolicy_horizontal = expanding
-							layoutpolicy_vertical = expanding
-							layoutstretchfactor_horizontal = "[Min_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) )]"
-							background = {
-								texture = "gfx/interface/colors/white.dds"
-								tintcolor = { 0.40 0.58 0.80 1 }
-							}
-						}
-						widget = {
-							visible = "[GreaterThan_int32( Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) ), '(int32)0' ), '(int32)0' )]"
-							layoutpolicy_horizontal = expanding
-							layoutpolicy_vertical = expanding
-							layoutstretchfactor_horizontal = "[Max_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount, Divide_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMAAChunkCount ) ), '(int32)0' )]"
-							background = {
-								texture = "gfx/interface/colors/white.dds"
-								tintcolor = { 0.79 0.66 0.42 1 }
-							}
-						}
-						widget = {
-							visible = "[GreaterThan_int32( Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount ), '(int32)0' )]"
-							layoutpolicy_horizontal = expanding
-							layoutpolicy_vertical = expanding
-							layoutstretchfactor_horizontal = "[Subtract_int32( GetPlayer.MakeScope.Var('maam_ob_src').Regiment.GetMaxCount, GetPlayer.MakeScope.Var('maam_ob_src').Regiment.CalcMenAliveCount )]"
-							background = {
-								texture = "gfx/interface/colors/white.dds"
-								tintcolor = { 0.48 0.19 0.15 1 }
-							}
-						}
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) ), Not( GetScriptedGui('maam_ob_pour_pair_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					text_single = {
-						text = "MAAM_S_POUR_NONE_L"
-						tooltip = "MAAM_S_POUR_NONE_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 380
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.IsPersonal, GetScriptedGui('maam_rt_ruler_supported').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					maam_btn_icon = {
-						size = { 104 24 }
-						text = "MAAM_SEL_LIFT"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/army_split.dds"
-						}
-						enabled = "[GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-						tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), 'MAAM_SEL_LIFT_TT', SelectLocalization( EqualTo_int32( Regiment.GetMAAChunkCount, '(int32)1' ), 'MAAM_SEL_LIFT_LONE_TT', 'MAAM_SEL_BLOCKED_TT' ) )]"
-						onclick = "[GetScriptedGui('maam_ob_lift').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-					}
-					maam_btn_icon = {
-						size = { 116 24 }
-						text = "MAAM_SEL_POUR"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/army_reorganize.dds"
-						}
-						enabled = "[GetScriptedGui('maam_ob_pour_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-						tooltip = "MAAM_POUR_TT"
-						onclick = "[GetScriptedGui('maam_ob_pour_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-					}
-					maam_btn_icon = {
-						visible = "[Not( IsNomad( GetPlayer ) )]"
-						size = { 84 24 }
-						text = "MAAM_SEL_RETRAIN"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/replace.dds"
-						}
-						enabled = "[And( And( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), Not( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ) ) ), Not( GetVariableSystem.Exists( 'maam_rt_busy' ) ) )]"
-						tooltip = "[SelectLocalization( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), 'MAAM_RETRAIN_PICKER_OPEN_TT', SelectLocalization( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), 'MAAM_RETRAIN_TT', 'MAAM_RETRAIN_BLOCKED_TT' ) )]"
-						onclick = "[GetVariableSystem.Set( 'maam_rt_busy', 'yes' )]"
-						onclick = "[GetVariableSystem.Set( 'maam_rt_reopen_gui', 'yes' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_role' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_name' )]"
-						onclick = "[GetVariableSystem.Set( 'maam_rt_old_name', Regiment.GetNameNoTooltip )]"
-						onclick = "[GetScriptedGui('maam_rt_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End )]"
-						onclick = "[MilitaryItem.OnClick]"
-					}
-					maam_btn_icon = {
-						visible = "[IsNomad( GetPlayer )]"
-						size = { 84 24 }
-						text = "MAAM_SEL_RETRAIN"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/replace.dds"
-						}
-						enabled = "[And( And( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), Not( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ) ) ), Not( GetVariableSystem.Exists( 'maam_rt_busy' ) ) )]"
-						tooltip = "[SelectLocalization( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), 'MAAM_RETRAIN_PICKER_OPEN_TT', SelectLocalization( GetScriptedGui('maam_rt_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End ), 'MAAM_RETRAIN_TT', 'MAAM_RETRAIN_BLOCKED_TT' ) )]"
-						onclick = "[GetVariableSystem.Set( 'maam_rt_busy', 'yes' )]"
-						onclick = "[GetVariableSystem.Set( 'maam_rt_reopen_gui', 'yes' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_role' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_name' )]"
-						onclick = "[GetVariableSystem.Set( 'maam_rt_old_name', Regiment.GetNameNoTooltip )]"
-						onclick = "[GetScriptedGui('maam_rt_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'real_source', Regiment.MakeScope ).End )]"
-						onclick = "[MilitaryItem.OnClickNomad]"
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( And( GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.IsPersonal, GetScriptedGui('maam_rt_ruler_supported').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					maam_btn_icon = {
-						size = { 104 24 }
-						text = "MAAM_SEL_LIFT"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/army_split.dds"
-						}
-						enabled = "[GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-						tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_lift').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), 'MAAM_SEL_LIFT_TT', SelectLocalization( EqualTo_int32( Regiment.GetMAAChunkCount, '(int32)1' ), 'MAAM_SEL_LIFT_LONE_TT', 'MAAM_SEL_BLOCKED_TT' ) )]"
-						onclick = "[GetScriptedGui('maam_ob_lift').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-					}
-					maam_btn_icon = {
-						size = { 116 24 }
-						text = "MAAM_SEL_POUR"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/army_reorganize.dds"
-						}
-						enabled = "[GetScriptedGui('maam_ob_pour_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-						tooltip = "MAAM_POUR_TT"
-						onclick = "[GetScriptedGui('maam_ob_pour_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-					}
-					maam_btn_icon = {
-						size = { 84 24 }
-						text = "MAAM_SEL_RETRAIN"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/replace.dds"
-						}
-						enabled = no
-						tooltip = "[SelectLocalization( GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.IsPersonal, 'MAAM_RETRAIN_UNSUPPORTED_TT', 'MAAM_RETRAIN_TITLE_TT' )]"
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					maam_btn_icon = {
-						size = { 104 24 }
-						text = "MAAM_SEL_LIFT"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/army_split.dds"
-						}
-						enabled = no
-						tooltip = "MAAM_SEL_NONE_TT"
-					}
-					maam_btn_icon = {
-						size = { 116 24 }
-						text = "MAAM_SEL_POUR"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/army_reorganize.dds"
-						}
-						enabled = no
-						tooltip = "MAAM_SEL_NONE_TT"
-					}
-					maam_btn_icon = {
-						size = { 84 24 }
-						text = "MAAM_SEL_RETRAIN"
-						blockoverride "maam_btn_icon" {
-							texture = "gfx/interface/icons/flat_icons/replace.dds"
-						}
-						enabled = no
-						tooltip = "MAAM_SEL_NONE_TT"
-					}
-					}
 					hbox = {
 						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ) )]"
 						spacing = 6
@@ -9045,23 +9121,26 @@ types MAAManagerOrderOfBattle
 						tooltip = "MAAM_QM_OPEN_TT"
 						onclick = "[Regiment.ToggleMaaView]"
 					}
-					maam_link = {
-						size = { 60 24 }
-						blockoverride "maam_link_text" {
-							text = "MAAM_QM_NEXT"
-						}
-						blockoverride "maam_link_button" {
-							onclick = "[GetScriptedGui('maam_qm_next').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+					button_round = {
+						size = { 22 22 }
+						tooltip = "MAAM_QM_NEXT"
+						onclick = "[GetScriptedGui('maam_qm_next').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+						button_forward = {
+							parentanchor = center
+							size = { 14 14 }
+							alwaystransparent = yes
 						}
 					}
-					maam_link = {
-						size = { 68 24 }
-						blockoverride "maam_link_text" {
-							text = "MAAM_QM_ASK"
-						}
-						blockoverride "maam_link_button" {
-							tooltip = "MAAM_QM_ASK_TT"
-							onclick = "[GetScriptedGui('maam_qm_ask').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+					button_round = {
+						size = { 22 22 }
+						tooltip = "MAAM_C_ASK_TT"
+						onclick = "[GetScriptedGui('maam_qm_ask').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+						button_redo = {
+							parentanchor = center
+							size = { 14 14 }
+							alwaystransparent = yes
 						}
 					}
 					}
@@ -9076,174 +9155,45 @@ types MAAManagerOrderOfBattle
 						tooltip = "MAAM_QM_SHOW_TT"
 						onclick = "[GetScriptedGui('maam_qm_show').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 					}
-					maam_link = {
-						size = { 60 24 }
-						blockoverride "maam_link_text" {
-							text = "MAAM_QM_NEXT"
-						}
-						blockoverride "maam_link_button" {
-							onclick = "[GetScriptedGui('maam_qm_next').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+					button_round = {
+						size = { 22 22 }
+						tooltip = "MAAM_QM_NEXT"
+						onclick = "[GetScriptedGui('maam_qm_next').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+						button_forward = {
+							parentanchor = center
+							size = { 14 14 }
+							alwaystransparent = yes
 						}
 					}
-					maam_link = {
-						size = { 68 24 }
-						blockoverride "maam_link_text" {
-							text = "MAAM_QM_ASK"
-						}
-						blockoverride "maam_link_button" {
-							tooltip = "MAAM_QM_ASK_TT"
-							onclick = "[GetScriptedGui('maam_qm_ask').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+					button_round = {
+						size = { 22 22 }
+						tooltip = "MAAM_C_ASK_TT"
+						onclick = "[GetScriptedGui('maam_qm_ask').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+						button_redo = {
+							parentanchor = center
+							size = { 14 14 }
+							alwaystransparent = yes
 						}
 					}
 					}
 					hbox = {
-						visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), Not( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) ) )]"
+						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) )]"
 						spacing = 6
 						ignoreinvisible = yes
 
-					maam_link = {
-						size = { 68 24 }
-						blockoverride "maam_link_text" {
-							text = "MAAM_QM_ASK"
-						}
-						blockoverride "maam_link_button" {
-							tooltip = "MAAM_QM_ASK_TT"
-							onclick = "[GetScriptedGui('maam_qm_ask').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-						}
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'retrained' ) ).End ) )]"
-						spacing = 6
-						ignoreinvisible = yes
+					button_round = {
+						size = { 22 22 }
+						tooltip = "MAAM_C_ASK_TT"
+						onclick = "[GetScriptedGui('maam_qm_ask').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
 
-					text_single = {
-						text = "MAAM_S_RES_DONE_L"
-						tooltip = "MAAM_S_RES_DONE_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 430
-						elide = right
-					}
-					}
-					hbox = {
-						visible = "[And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_result_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'failed' ) ).End ) )]"
-						spacing = 6
-						ignoreinvisible = yes
-
-					text_single = {
-						text = "MAAM_S_RES_FAILED_L"
-						tooltip = "MAAM_S_RES_FAILED_L"
-						default_format = "#weak"
-						using = Font_Size_Small
-						max_width = 430
-						elide = right
-					}
-					}
-					expand = {}
-				}
-
-				hbox = {
-					spacing = 0
-					ignoreinvisible = yes
-
-					maam_btn = {
-						visible = "[GetVariableSystem.Exists( 'maam_ob_settings' )]"
-						size = { 60 24 }
-						text = "MAAM_DONE"
-						onclick = "[GetVariableSystem.Clear( 'maam_ob_settings' )]"
-					}
-					maam_btn = {
-						visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet ), And( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), Not( IsNomad( GetPlayer ) ) ) )]"
-						size = { 64 24 }
-						text = "MAAM_CANCEL"
-						tooltip = "MAAM_RT_CANCEL_TT"
-						onclick = "[GetScriptedGui('maam_rt_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'why', MakeScopeFlag( 'cancelled' ) ).End )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_busy' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_reopen_gui' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
-						onclick = "[MilitaryItem.OnClick]"
-					}
-					maam_btn = {
-						visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet ), And( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ), IsNomad( GetPlayer ) ) )]"
-						size = { 64 24 }
-						text = "MAAM_CANCEL"
-						tooltip = "MAAM_RT_CANCEL_TT"
-						onclick = "[GetScriptedGui('maam_rt_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'why', MakeScopeFlag( 'cancelled' ) ).End )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_busy' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_reopen_gui' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
-						onclick = "[MilitaryItem.OnClickNomad]"
-					}
-					maam_btn = {
-						visible = "[And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), GetPlayer.MakeScope.Var('maam_rt_active').IsSet ), Not( Or( MilitaryItem.IsOpen, MilitaryItem.IsNomadViewOpen ) ) )]"
-						size = { 64 24 }
-						text = "MAAM_CANCEL"
-						tooltip = "MAAM_RT_CANCEL_TT"
-						onclick = "[GetScriptedGui('maam_rt_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'why', MakeScopeFlag( 'cancelled' ) ).End )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_busy' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_reopen_gui' )]"
-						onclick = "[GetVariableSystem.Clear( 'maam_rt_commit_gui' )]"
-					}
-					maam_btn = {
-						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'lift' ) ).End ) )]"
-						size = { 72 24 }
-						text = "MAAM_PUT_DOWN"
-						tooltip = "MAAM_PUT_DOWN_TT"
-						onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					}
-					maam_btn = {
-						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'ended' ) ).End ) )]"
-						size = { 60 24 }
-						text = "MAAM_DONE"
-						tooltip = "MAAM_ENDED_DONE_TT"
-						onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					}
-					maam_btn = {
-						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'merge' ) ).End ) )]"
-						size = { 64 24 }
-						text = "MAAM_KEEP_IT"
-						tooltip = "MAAM_KEEP_IT_TT"
-						onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					}
-					maam_btn = {
-						visible = "[And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_ob_kind_gui').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'pour' ) ).End ) )]"
-						size = { 60 24 }
-						text = "MAAM_DONE"
-						tooltip = "MAAM_POUR_DONE_TT"
-						onclick = "[GetScriptedGui('maam_ob_cancel').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
-					}
-					maam_red_chip = {
-						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"
-						datacontext = "[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment]"
-						size = { 148 24 }
-						alpha = "[Select_float( GetScriptedGui('maam_ob_merge_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), '(float)1.0', '(float)0.45' )]"
-						blockoverride "maam_chip_text" {
-							text = "MAAM_SEL_LOWER"
-						}
-						blockoverride "maam_chip_text_width" {
-							max_width = 120
-						}
-						blockoverride "maam_chip_button" {
-							tooltip = "[SelectLocalization( GetScriptedGui('maam_ob_merge_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End ), 'MAAM_LOWER_TT', SelectLocalization( GreaterThan_int32( Regiment.GetMAAChunkCount, '(int32)1' ), 'MAAM_LOWER_BIG_TT', 'MAAM_SEL_BLOCKED_TT' ) )]"
-							enabled = "[GetScriptedGui('maam_ob_merge_start').IsValid( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
-							onclick = "[GetScriptedGui('maam_ob_merge_start').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'regiment', Regiment.MakeScope ).End )]"
+						button_redo = {
+							parentanchor = center
+							size = { 14 14 }
+							alwaystransparent = yes
 						}
 					}
-					maam_red_chip = {
-						visible = "[And( And( And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ) ), Not( Or( GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'grow' ) ).End ), GetScriptedGui('maam_qm_is').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).AddScope( 'want', MakeScopeFlag( 'combine' ) ).End ) ) ) ), GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ) )]"
-						size = { 148 24 }
-						alpha = 0.45
-						blockoverride "maam_chip_text" {
-							text = "MAAM_SEL_LOWER"
-						}
-						blockoverride "maam_chip_text_width" {
-							max_width = 120
-						}
-						blockoverride "maam_chip_button" {
-							tooltip = "MAAM_SEL_NONE_TT"
-							enabled = no
-						}
 					}
 					button_close = {
 						visible = "[And( And( And( And( Not( GetVariableSystem.Exists( 'maam_ob_settings' ) ), Not( GetPlayer.MakeScope.Var('maam_rt_active').IsSet ) ), Not( GetScriptedGui('maam_ob_blocked').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), Not( GetScriptedGui('maam_ob_has_order').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), And( Not( And( GetVariableSystem.HasValue( 'maam_board_view', 'tiles' ), GetScriptedGui('maam_ob_has_sel').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) ), GetScriptedGui('maam_rt_has_result').IsShown( GuiScope.SetRoot( GetPlayer.MakeScope ).End ) ) )]"

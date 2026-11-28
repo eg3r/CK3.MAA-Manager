@@ -18,9 +18,9 @@
  MAAM_S_MERGE:0 "Merging the last stack of $MAAM_OB_SRC$."
  MAAM_S_SEL:0 "$MAAM_OB_SEL$ #weak · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMAAChunkCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMaxMAAChunkCount] stacks · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMenAliveCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMaxCount] [soldiers|E]#!"
  MAAM_S_SEL_TT:0 "$MAAM_OB_SEL$ is selected and its regiment window is open on the left. Its actions are below; click the tile again or the × to deselect."
- MAAM_S_GROW:0 "$MAAM_QM_HEAD$$MAAM_QM_A$ has room for [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] more."
+ MAAM_S_GROW:0 "$MAAM_QM_A$ has room for [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] more."
  MAAM_S_GROW_TT:0 "$MAAM_QM_A$ has room to grow by [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] stacks. Its regiment window shows whether you can increase it now."
- MAAM_S_COMBINE:0 "$MAAM_QM_HEAD$Two $MAAM_QM_A$ regiments fit in one."
+ MAAM_S_COMBINE:0 "Two $MAAM_QM_A$ regiments fit in one."
  MAAM_S_COMBINE_TT:0 "All slots are used, and two $MAAM_QM_A$ regiments fit in one. Combining frees a slot; until you fill it with a new regiment, your army is smaller. Show me highlights both."
  MAAM_S_IDLE:0 "$MAAM_QM_HEAD$#weak Click a piece to lift a stack.#!"
  MAAM_S_IDLE_TT:0 "Click a stack piece to lift it, then click Place on a regiment of the same type that glows green. The arrows button at the end of a regiment's row moves [soldiers|E] between regiments of the same type."
@@ -55,6 +55,13 @@
  MAAM_DESELECT_TT:0 "Deselect (closes its regiment window)"
  MAAM_DISMISS_TT:0 "Dismiss"
  MAAM_RT_CANCEL_TT:0 "Ends the retrain. Nothing was bought or held, so nothing is spent."
+
+ # Strip, one line (nothing in progress)
+ MAAM_C_WAR:0 "$MAAM_S_WAR$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RAISED:0 "$MAAM_S_RAISED$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RES_RETRAINED_TT:0 "$MAAM_S_RES_RETRAINED$\n$MAAM_S_RES_DONE_L$"
+ MAAM_C_RES_FAILED_TT:0 "$MAAM_S_RES_FAILED$\n$MAAM_S_RES_FAILED_L$"
+ MAAM_C_ASK_TT:0 "#T $MAAM_QM_ASK$#!\n$MAAM_QM_ASK_TT$"
 
  # Moving soldiers
  MAAM_POUR_TT:0 "#T Move soldiers#!\nPairs this regiment with another of the same type. Each click moves up to one stack of [soldiers|E] either way, at once; the first stack always stays full."
@@ -111,7 +118,6 @@
  MAAM_SEL_LIFT_TT:0 "#T Lift a stack#!\nLifts one stack; then click a regiment of the same type that glows green to place it there. Happens at once."
  MAAM_SEL_LIFT_LONE_TT:0 "#X Only the last stack is left#!\nUse Merge last stack to merge it into another regiment of the same type."
  MAAM_SEL_BLOCKED_TT:0 "#X Not available for this regiment right now#!"
- MAAM_SEL_NONE_TT:0 "Select a regiment first: click its tile."
  MAAM_LOWER_BIG_TT:0 "#X Merge last stack#!\nOnly when one stack is left. Lift its other stacks into regiments of the same type first."
  MAAM_PAIRED:0 "Paired"
 
@@ -136,7 +142,6 @@
  MAAM_QM_NEXT:0 "Next tip"
  MAAM_QM_ASK:0 "Ask again"
  MAAM_QM_ASK_TT:0 "Looks at your regiments again."
- MAAM_CREATE_BLOCKED_TT:0 "#X Not while retraining#!\nA retrain is holding a temporary regiment slot. Finish or cancel it first."
 
  # Armory (recruitment window in retrain mode)
  MAAM_RT_PICKER_TITLE:0 "Retrain Men-at-Arms"

@@ -18,9 +18,9 @@
  MAAM_S_MERGE:0 "Fusion de la dernière pile de $MAAM_OB_SRC$."
  MAAM_S_SEL:0 "$MAAM_OB_SEL$ #weak · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMAAChunkCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMaxMAAChunkCount] piles · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMenAliveCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMaxCount] [soldiers|E]#!"
  MAAM_S_SEL_TT:0 "$MAAM_OB_SEL$ est sélectionné et sa fenêtre de régiment est ouverte à gauche. Ses actions sont ci-dessous ; cliquez à nouveau sur la vignette ou sur × pour le désélectionner."
- MAAM_S_GROW:0 "$MAAM_QM_HEAD$$MAAM_QM_A$ peut encore grandir de [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]."
+ MAAM_S_GROW:0 "$MAAM_QM_A$ peut encore grandir de [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]."
  MAAM_S_GROW_TT:0 "$MAAM_QM_A$ peut encore grandir de [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] piles. Sa fenêtre de régiment indique si vous pouvez l’augmenter maintenant."
- MAAM_S_COMBINE:0 "$MAAM_QM_HEAD$Deux régiments $MAAM_QM_A$ tiennent en un seul."
+ MAAM_S_COMBINE:0 "Deux régiments $MAAM_QM_A$ tiennent en un seul."
  MAAM_S_COMBINE_TT:0 "Tous les emplacements sont occupés, et deux régiments $MAAM_QM_A$ tiennent en un seul. Les combiner libère un emplacement ; tant que vous ne le remplissez pas avec un nouveau régiment, votre armée est plus petite. « Montrer » les met tous deux en évidence."
  MAAM_S_IDLE:0 "$MAAM_QM_HEAD$#weak Cliquez sur un pion pour prendre une pile.#!"
  MAAM_S_IDLE_TT:0 "Cliquez sur un pion pour prendre une pile, puis sur « Placer » d’un régiment du même type en vert. Le bouton fléché au bout de la ligne d’un régiment transfère des [soldiers|E] entre régiments du même type."
@@ -55,6 +55,13 @@
  MAAM_DESELECT_TT:0 "Désélectionner (ferme sa fenêtre de régiment)"
  MAAM_DISMISS_TT:0 "Fermer"
  MAAM_RT_CANCEL_TT:0 "Termine le réentraînement. Rien n’a été acheté ni réservé, donc rien n’est dépensé."
+
+ # Strip, one line (nothing in progress)
+ MAAM_C_WAR:0 "$MAAM_S_WAR$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RAISED:0 "$MAAM_S_RAISED$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RES_RETRAINED_TT:0 "$MAAM_S_RES_RETRAINED$\n$MAAM_S_RES_DONE_L$"
+ MAAM_C_RES_FAILED_TT:0 "$MAAM_S_RES_FAILED$\n$MAAM_S_RES_FAILED_L$"
+ MAAM_C_ASK_TT:0 "#T $MAAM_QM_ASK$#!\n$MAAM_QM_ASK_TT$"
 
  # Moving soldiers
  MAAM_POUR_TT:0 "#T Transférer des soldats#!\nAssocie ce régiment à un autre du même type. Chaque clic déplace aussitôt jusqu’à une pile de [soldiers|E], dans un sens ou dans l’autre ; la première pile reste toujours pleine."
@@ -111,7 +118,6 @@
  MAAM_SEL_LIFT_TT:0 "#T Prendre une pile#!\nPrend une pile ; cliquez ensuite sur un régiment du même type en vert pour l’y placer. Immédiat."
  MAAM_SEL_LIFT_LONE_TT:0 "#X Il ne reste que la dernière pile#!\nUtilisez « Fusion finale » pour la fusionner dans un autre régiment du même type."
  MAAM_SEL_BLOCKED_TT:0 "#X Indisponible pour ce régiment pour l’instant#!"
- MAAM_SEL_NONE_TT:0 "Sélectionnez d’abord un régiment : cliquez sur sa vignette."
  MAAM_LOWER_BIG_TT:0 "#X Fusion finale#!\nSeulement quand il reste une pile. Déplacez d’abord ses autres piles vers des régiments du même type."
  MAAM_PAIRED:0 "Associé"
 
@@ -136,7 +142,6 @@
  MAAM_QM_NEXT:0 "Suivant"
  MAAM_QM_ASK:0 "Demander"
  MAAM_QM_ASK_TT:0 "Réexamine vos régiments."
- MAAM_CREATE_BLOCKED_TT:0 "#X Pas pendant un réentraînement#!\nUn réentraînement occupe un emplacement de régiment temporaire. Terminez-le ou annulez-le d’abord."
 
  # Armory (recruitment window in retrain mode)
  MAAM_RT_PICKER_TITLE:0 "Réentraîner des hommes d’armes"

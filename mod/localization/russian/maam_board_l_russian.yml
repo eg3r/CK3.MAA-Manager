@@ -18,9 +18,9 @@
  MAAM_S_MERGE:0 "Слияние последнего стека: $MAAM_OB_SRC$."
  MAAM_S_SEL:0 "$MAAM_OB_SEL$ #weak · стеков: [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMAAChunkCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMaxMAAChunkCount] · [soldiers|E]: [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMenAliveCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMaxCount]#!"
  MAAM_S_SEL_TT:0 "Выбран полк $MAAM_OB_SEL$, его окно открыто слева. Действия — ниже; чтобы снять выбор, снова нажмите на плитку или на ×."
- MAAM_S_GROW:0 "$MAAM_QM_HEAD$$MAAM_QM_A$: можно добавить еще [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]."
+ MAAM_S_GROW:0 "$MAAM_QM_A$: можно добавить еще [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]."
  MAAM_S_GROW_TT:0 "Размер полка $MAAM_QM_A$ можно увеличить еще на [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]. Доступно ли это сейчас, покажет окно полка."
- MAAM_S_COMBINE:0 "$MAAM_QM_HEAD$Два полка $MAAM_QM_A$ уместятся в одном."
+ MAAM_S_COMBINE:0 "Два полка $MAAM_QM_A$ уместятся в одном."
  MAAM_S_COMBINE_TT:0 "Все слоты полков заняты, а два полка $MAAM_QM_A$ уместятся в одном. Объединение освободит слот; пока вы не займете его новым полком, ваша армия будет меньше. «Показать» подсветит оба."
  MAAM_S_IDLE:0 "$MAAM_QM_HEAD$#weak Нажмите на фишку, чтобы взять стек.#!"
  MAAM_S_IDLE_TT:0 "Нажмите на фишку стека, чтобы взять его, затем нажмите «Поставить» у подсвеченного зеленым полка того же типа. Кнопкой со стрелками в конце строки полка между полками одного типа перемещаются [soldiers|E]."
@@ -55,6 +55,13 @@
  MAAM_DESELECT_TT:0 "Снять выбор (закрывает окно полка)"
  MAAM_DISMISS_TT:0 "Закрыть"
  MAAM_RT_CANCEL_TT:0 "Прерывает переобучение. Ничего не куплено и не зарезервировано, поэтому ничего не потрачено."
+
+ # Strip, one line (nothing in progress)
+ MAAM_C_WAR:0 "$MAAM_S_WAR$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RAISED:0 "$MAAM_S_RAISED$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RES_RETRAINED_TT:0 "$MAAM_S_RES_RETRAINED$\n$MAAM_S_RES_DONE_L$"
+ MAAM_C_RES_FAILED_TT:0 "$MAAM_S_RES_FAILED$\n$MAAM_S_RES_FAILED_L$"
+ MAAM_C_ASK_TT:0 "#T $MAAM_QM_ASK$#!\n$MAAM_QM_ASK_TT$"
 
  # Moving soldiers
  MAAM_POUR_TT:0 "#T Обмен солдат#!\nСтавит этот полк в пару с другим полком того же типа. Каждым нажатием в ту или другую сторону сразу перемещаются [soldiers|E] — не больше одного стека; первый стек всегда остается полным."
@@ -111,7 +118,6 @@
  MAAM_SEL_LIFT_TT:0 "#T Взять стек#!\nБерет один стек; затем нажмите на подсвеченный зеленым полк того же типа, чтобы поставить его туда. Выполняется сразу."
  MAAM_SEL_LIFT_LONE_TT:0 "#X Остался последний стек#!\nНажмите «Влить последний», чтобы влить его в другой полк того же типа."
  MAAM_SEL_BLOCKED_TT:0 "#X Сейчас недоступно для этого полка#!"
- MAAM_SEL_NONE_TT:0 "Сначала выберите полк: нажмите на его плитку."
  MAAM_LOWER_BIG_TT:0 "#X Влить последний стек#!\nТолько когда остался один стек. Сначала перенесите остальные его стеки в полки того же типа."
  MAAM_PAIRED:0 "В паре"
 
@@ -136,7 +142,6 @@
  MAAM_QM_NEXT:0 "Далее"
  MAAM_QM_ASK:0 "Спросить"
  MAAM_QM_ASK_TT:0 "Заново осматривает ваши полки."
- MAAM_CREATE_BLOCKED_TT:0 "#X Не во время переобучения#!\nПереобучение занимает временный слот полка. Сначала завершите или отмените его."
 
  # Armory (recruitment window in retrain mode)
  MAAM_RT_PICKER_TITLE:0 "Переобучение полка"

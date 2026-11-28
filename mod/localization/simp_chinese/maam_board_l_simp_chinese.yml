@@ -18,9 +18,9 @@
  MAAM_S_MERGE:0 "正在合并$MAAM_OB_SRC$的最后一个堆叠。"
  MAAM_S_SEL:0 "$MAAM_OB_SEL$ #weak · 堆叠[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMAAChunkCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMaxMAAChunkCount] · [soldiers|E][GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMenAliveCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMaxCount]#!"
  MAAM_S_SEL_TT:0 "已选中$MAAM_OB_SEL$，其军团窗口已在左侧打开。可用操作在下方；再次点击卡片或点击×可取消选择。"
- MAAM_S_GROW:0 "$MAAM_QM_HEAD$$MAAM_QM_A$还可扩充[Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]个堆叠。"
+ MAAM_S_GROW:0 "$MAAM_QM_A$还可扩充[Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]个堆叠。"
  MAAM_S_GROW_TT:0 "$MAAM_QM_A$还可扩充[Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )]个堆叠。其军团窗口会显示你现在能否增加规模。"
- MAAM_S_COMBINE:0 "$MAAM_QM_HEAD$两个$MAAM_QM_A$军团可并为一个。"
+ MAAM_S_COMBINE:0 "两个$MAAM_QM_A$军团可并为一个。"
  MAAM_S_COMBINE_TT:0 "所有栏位均已占用，而两个$MAAM_QM_A$军团可并为一个。合并会空出一个栏位；在你用新军团填补它之前，你的军队规模会变小。“指给我看”会高亮这两个军团。"
  MAAM_S_IDLE:0 "$MAAM_QM_HEAD$#weak 点击方格以提起一个堆叠。#!"
  MAAM_S_IDLE_TT:0 "点击堆叠方格将其提起，再在发绿光的同类型军团上点击“放置”。军团行末的箭头按钮可在同类型军团之间转移[soldiers|E]。"
@@ -55,6 +55,13 @@
  MAAM_DESELECT_TT:0 "取消选择（关闭其军团窗口）"
  MAAM_DISMISS_TT:0 "关闭"
  MAAM_RT_CANCEL_TT:0 "结束重训。尚未购买或保留任何东西，因此没有任何花费。"
+
+ # Strip, one line (nothing in progress)
+ MAAM_C_WAR:0 "$MAAM_S_WAR$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RAISED:0 "$MAAM_S_RAISED$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RES_RETRAINED_TT:0 "$MAAM_S_RES_RETRAINED$\n$MAAM_S_RES_DONE_L$"
+ MAAM_C_RES_FAILED_TT:0 "$MAAM_S_RES_FAILED$\n$MAAM_S_RES_FAILED_L$"
+ MAAM_C_ASK_TT:0 "#T $MAAM_QM_ASK$#!\n$MAAM_QM_ASK_TT$"
 
  # Moving soldiers
  MAAM_POUR_TT:0 "#T 转移士兵#!\n将此军团与另一个同类型军团配对。每次点击可向任一方向立即转移至多一个堆叠的[soldiers|E]；第一个堆叠始终保持满员。"
@@ -111,7 +118,6 @@
  MAAM_SEL_LIFT_TT:0 "#T 提起堆叠#!\n提起一个堆叠；然后点击发绿光的同类型军团，将其放置到那里。立即生效。"
  MAAM_SEL_LIFT_LONE_TT:0 "#X 只剩最后一个堆叠#!\n使用“合并最后堆叠”将其并入另一个同类型军团。"
  MAAM_SEL_BLOCKED_TT:0 "#X 此军团目前无法执行此操作#!"
- MAAM_SEL_NONE_TT:0 "请先选择一个军团：点击其卡片。"
  MAAM_LOWER_BIG_TT:0 "#X 合并最后堆叠#!\n仅在只剩一个堆叠时可用。请先将其余堆叠提起并放入同类型军团。"
  MAAM_PAIRED:0 "已配对"
 
@@ -136,7 +142,6 @@
  MAAM_QM_NEXT:0 "下一条建议"
  MAAM_QM_ASK:0 "再问一次"
  MAAM_QM_ASK_TT:0 "重新检查你的军团。"
- MAAM_CREATE_BLOCKED_TT:0 "#X 重训期间不可用#!\n重训正占用一个临时军团栏位。请先完成或取消重训。"
 
  # Armory (recruitment window in retrain mode)
  MAAM_RT_PICKER_TITLE:0 "重训兵士"

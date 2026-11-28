@@ -18,9 +18,9 @@
  MAAM_S_MERGE:0 "Fusionando la última pila de $MAAM_OB_SRC$."
  MAAM_S_SEL:0 "$MAAM_OB_SEL$ #weak · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMAAChunkCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMaxMAAChunkCount] pilas · [GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.CalcMenAliveCount]/[GetPlayer.MakeScope.Var('maam_ob_sel').Regiment.GetMaxCount] [soldiers|E]#!"
  MAAM_S_SEL_TT:0 "$MAAM_OB_SEL$ está seleccionado y su ventana de regimiento está abierta a la izquierda. Sus acciones están abajo; vuelve a hacer clic en su ficha o en la × para deseleccionarlo."
- MAAM_S_GROW:0 "$MAAM_QM_HEAD$$MAAM_QM_A$ tiene espacio para [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] más."
+ MAAM_S_GROW:0 "$MAAM_QM_A$ tiene espacio para [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] más."
  MAAM_S_GROW_TT:0 "$MAAM_QM_A$ puede crecer [Subtract_int32( GetPlayer.MakeScope.Var('maam_qm_a').Regiment.CalcMaxMAAChunkCount, GetPlayer.MakeScope.Var('maam_qm_a').Regiment.GetMAAChunkCount )] pilas más. Su ventana de regimiento indica si puedes aumentarlo ya."
- MAAM_S_COMBINE:0 "$MAAM_QM_HEAD$Dos regimientos de $MAAM_QM_A$ caben en uno."
+ MAAM_S_COMBINE:0 "Dos regimientos de $MAAM_QM_A$ caben en uno."
  MAAM_S_COMBINE_TT:0 "Todas las plazas están ocupadas y dos regimientos de $MAAM_QM_A$ caben en uno. Combinarlos libera una plaza; hasta que la ocupes con un regimiento nuevo, tu ejército será menor. Mostrar resalta ambos."
  MAAM_S_IDLE:0 "$MAAM_QM_HEAD$#weak Clic en una pieza para sacar una pila.#!"
  MAAM_S_IDLE_TT:0 "Haz clic en una pieza de pila para sacarla y luego pulsa Colocar en un regimiento del mismo tipo iluminado en verde. El botón de flechas al final de la fila de un regimiento mueve [soldiers|E] entre regimientos del mismo tipo."
@@ -55,6 +55,13 @@
  MAAM_DESELECT_TT:0 "Deseleccionar (cierra su ventana de regimiento)"
  MAAM_DISMISS_TT:0 "Descartar"
  MAAM_RT_CANCEL_TT:0 "Termina el reentrenamiento. No se ha comprado ni retenido nada, así que no se gasta nada."
+
+ # Strip, one line (nothing in progress)
+ MAAM_C_WAR:0 "$MAAM_S_WAR$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RAISED:0 "$MAAM_S_RAISED$ #weak $MAAM_S_BLK_L$#!"
+ MAAM_C_RES_RETRAINED_TT:0 "$MAAM_S_RES_RETRAINED$\n$MAAM_S_RES_DONE_L$"
+ MAAM_C_RES_FAILED_TT:0 "$MAAM_S_RES_FAILED$\n$MAAM_S_RES_FAILED_L$"
+ MAAM_C_ASK_TT:0 "#T $MAAM_QM_ASK$#!\n$MAAM_QM_ASK_TT$"
 
  # Moving soldiers
  MAAM_POUR_TT:0 "#T Mover soldados#!\nEmpareja este regimiento con otro del mismo tipo. Cada clic mueve al instante hasta una pila de [soldiers|E] en cualquier sentido; la primera pila siempre sigue completa."
@@ -111,7 +118,6 @@
  MAAM_SEL_LIFT_TT:0 "#T Sacar pila#!\nSaca una pila; luego haz clic en un regimiento del mismo tipo iluminado en verde para colocarla allí. Ocurre al instante."
  MAAM_SEL_LIFT_LONE_TT:0 "#X Solo queda la última pila#!\nUsa Fusionar última pila para fusionarla con otro regimiento del mismo tipo."
  MAAM_SEL_BLOCKED_TT:0 "#X Ahora no disponible para este regimiento#!"
- MAAM_SEL_NONE_TT:0 "Selecciona primero un regimiento: haz clic en su ficha."
  MAAM_LOWER_BIG_TT:0 "#X Fusionar última pila#!\nSolo cuando queda una pila. Antes, saca sus demás pilas y colócalas en regimientos del mismo tipo."
  MAAM_PAIRED:0 "Pareja"
 
@@ -136,7 +142,6 @@
  MAAM_QM_NEXT:0 "Siguiente"
  MAAM_QM_ASK:0 "Revisar"
  MAAM_QM_ASK_TT:0 "Vuelve a revisar tus regimientos."
- MAAM_CREATE_BLOCKED_TT:0 "#X No durante un reentrenamiento#!\nUn reentrenamiento ocupa una plaza temporal de regimiento. Termínalo o cancélalo primero."
 
  # Armory (recruitment window in retrain mode)
  MAAM_RT_PICKER_TITLE:0 "Reentrenar hombres de armas"
